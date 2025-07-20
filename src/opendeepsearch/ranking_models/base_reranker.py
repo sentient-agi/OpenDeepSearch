@@ -122,4 +122,6 @@ class BaseSemanticSearcher(ABC):
             For multiple queries: List of lists of reranked document strings
         """
         results = self.rerank(query, documents, top_k, normalize)
-        return "\n".join([x['document'].strip() for x in results])
+    if isinstance(query, str):
+        return [x["document"].strip() for x in results]
+    return [[x["document"].strip() for x in query_results] for query_results in results]
