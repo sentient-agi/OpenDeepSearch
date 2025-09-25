@@ -5,7 +5,7 @@
 <!-- markdownlint-disable no-duplicate-header -->
 
 <div align="center">
-    <img src="./assets/sentient-logo-narrow.png" alt="alt text" width="60%"/>
+    <img src="./assets/sentient-logo-narrow.png" alt="Sentient AGI Logo - OpenDeepSearch" width="60%"/>
 </div>
 
 <hr>
@@ -358,6 +358,15 @@ OpenDeepSearch is built on the shoulders of great open-source projects:
 - **[Infinity Embedding API](https://github.com/michaelfeil/infinity)** 🌍 – Powers semantic search capabilities.
 - **[LiteLLM](https://www.litellm.ai/)** 🔥 – Used for efficient AI model integration.
 - **Various Open-Source Libraries** 📚 – Enhancing search and retrieval functionalities.
+
+## 📚 Documentation
+
+For detailed setup instructions and advanced usage:
+
+- **[🔧 Detailed Setup Guide](docs/DETAILED_SETUP.md)** - Comprehensive installation and configuration
+- **[💡 Usage Examples](docs/EXAMPLES.md)** - Real-world examples and use cases
+- **[📚 API Reference](docs/API_REFERENCE.md)** - Complete API documentation
+- **[🛠️ Troubleshooting](docs/TROUBLESHOOTING.md)** - Common issues and solutions
 
 ## Citation
 
