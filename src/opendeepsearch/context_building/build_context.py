@@ -59,11 +59,17 @@ def build_context(
         A formatted string containing all relevant search results
     """
     try:
+        # Handle SearchResult object vs dict
+        if hasattr(sources_result, 'data'):
+            data = sources_result.data if sources_result.data else {}
+        else:
+            data = sources_result
+        
         # Build context from different components
-        organic_results = extract_information(sources_result.get('organic', []))
-        top_stories = extract_top_stories(sources_result.get('topStories'))
+        organic_results = extract_information(data.get('organic', []))
+        top_stories = extract_top_stories(data.get('topStories'))
         answer_box = extract_answer_box(
-            sources_result.get('answerBox')
+            data.get('answerBox')
         )
         
         # Combine all results into a single string
