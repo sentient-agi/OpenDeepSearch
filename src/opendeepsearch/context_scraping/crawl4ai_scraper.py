@@ -146,11 +146,16 @@ class WebScraper:
 
             # Handle different result formats based on strategy
             content = None
+            # ``result.markdown`` is a ``MarkdownGenerationResult`` on
+            # crawl4ai >= 0.5; older builds exposed the same payload as
+            # ``markdown_v2``. Prefer the new attribute and fall back so the
+            # scraper keeps working on either version.
+            markdown_obj = getattr(result, 'markdown', None) or getattr(result, 'markdown_v2', None)
             if result.success:
                 if extraction_config.name in ['no_extraction', 'cosine']:
                     # For strategies that return a list of dictionaries
-                    if hasattr(result, 'markdown_v2'):
-                        content = result.markdown_v2.raw_markdown
+                    if markdown_obj is not None and getattr(markdown_obj, 'raw_markdown', None):
+                        content = markdown_obj.raw_markdown
                     elif hasattr(result, 'raw_html'):
                         content = result.raw_html
                     elif hasattr(result, 'extracted_content') and result.extracted_content:
@@ -158,7 +163,7 @@ class WebScraper:
                             content = '\n'.join(item.get('content', '') for item in result.extracted_content)
                         else:
                             content = result.extracted_content
-                    
+
                     if self.filter_content and content:
                         from src.opendeepsearch.context_scraping.utils import filter_quality_content
                         content = filter_quality_content(content)
@@ -178,9 +183,11 @@ class WebScraper:
                 error=getattr(result, 'error', None)  # Capture error if available
             )
             
-            if result.success:
-                extraction_result.raw_markdown_length = len(result.markdown_v2.raw_markdown)
-                extraction_result.citations_markdown_length = len(result.markdown_v2.markdown_with_citations)
+            if result.success and markdown_obj is not None:
+                raw_markdown = getattr(markdown_obj, 'raw_markdown', '') or ''
+                citations_markdown = getattr(markdown_obj, 'markdown_with_citations', '') or ''
+                extraction_result.raw_markdown_length = len(raw_markdown)
+                extraction_result.citations_markdown_length = len(citations_markdown)
             elif self.debug:
                 print(f"Debug: Final extraction result: {extraction_result.__dict__}")
 
