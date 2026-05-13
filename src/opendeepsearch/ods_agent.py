@@ -2,7 +2,7 @@ from typing import Optional, Dict, Any, Literal
 from opendeepsearch.serp_search.serp_search import create_search_api, SearchAPI
 from opendeepsearch.context_building.process_sources_pro import SourceProcessor
 from opendeepsearch.context_building.build_context import build_context
-from litellm import completion, utils
+from litellm import completion
 from dotenv import load_dotenv
 import os
 from opendeepsearch.prompts import SEARCH_SYSTEM_PROMPT
@@ -75,10 +75,9 @@ class OpenDeepSearchAgent:
         self.top_p = top_p
         self.system_prompt = system_prompt
 
-        # Configure LiteLLM with OpenAI base URL if provided
-        openai_base_url = os.environ.get("OPENAI_BASE_URL")
-        if openai_base_url:
-            utils.set_provider_config("openai", {"base_url": openai_base_url})
+        # Optional override for the OpenAI-compatible endpoint, forwarded to
+        # litellm.completion as ``api_base`` on each call.
+        self.openai_base_url = os.environ.get("OPENAI_BASE_URL")
 
     async def search_and_build_context(
         self,
@@ -147,12 +146,15 @@ class OpenDeepSearchAgent:
             {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {query}"}
         ]
         # Get completion from LLM
-        response = completion(
-            model=self.model,
-            messages=messages,
-            temperature=self.temperature,
-            top_p=self.top_p
-        )
+        completion_kwargs = {
+            "model": self.model,
+            "messages": messages,
+            "temperature": self.temperature,
+            "top_p": self.top_p,
+        }
+        if self.openai_base_url:
+            completion_kwargs["api_base"] = self.openai_base_url
+        response = completion(**completion_kwargs)
 
         return response.choices[0].message.content
 
