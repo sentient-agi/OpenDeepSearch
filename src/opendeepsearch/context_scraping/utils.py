@@ -1,11 +1,24 @@
 import re
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 import fasttext
 from huggingface_hub import hf_hub_download
 import wikipediaapi
 
-# Load the model
-model = fasttext.load_model(hf_hub_download("kenhktsui/llm-data-textbook-quality-fasttext-classifer-v2", "model.bin"))
+_FASTTEXT_REPO = "kenhktsui/llm-data-textbook-quality-fasttext-classifer-v2"
+_FASTTEXT_FILE = "model.bin"
+
+# The educational-value classifier is only used by ``predict_educational_value``
+# (a step inside the optional content-quality filter). Loading it at import time
+# would pull a HuggingFace artifact for every consumer of this module, including
+# those that never call the filter. Cache it on first use instead.
+_model: Optional["fasttext.FastText._FastText"] = None
+
+
+def _get_model() -> "fasttext.FastText._FastText":
+    global _model
+    if _model is None:
+        _model = fasttext.load_model(hf_hub_download(_FASTTEXT_REPO, _FASTTEXT_FILE))
+    return _model
 
 def clean_markdown_links(text: str, min_quality_score: float = 0.2) -> Tuple[str, float]:
     """
@@ -100,7 +113,7 @@ def predict_educational_value(text_list: List[str]) -> List[float]:
     Returns a list of scores between 0 and 2.
     """
     text_list = [replace_newlines(text) for text in text_list]
-    pred = model.predict(text_list, k=-1)
+    pred = _get_model().predict(text_list, k=-1)
     score_list = []
     for l, s in zip(*pred):
         score = 0
