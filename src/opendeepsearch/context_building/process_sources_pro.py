@@ -37,20 +37,23 @@ class SourceProcessor:
             print("Using Infinity Reranker")
 
     async def process_sources(
-        self, 
-        sources: List[dict], 
-        num_elements: int, 
-        query: str, 
+        self,
+        sources,
+        num_elements: int,
+        query: str,
         pro_mode: bool = False
-    ) -> List[dict]:
+    ) -> dict:
+        # `sources` is a `SearchResult` from `serp_search.get_sources`; the
+        # consumer (`build_context`) reads `.get('organic')` etc. on the
+        # inner `data` dict, so every return path here must unwrap it.
         try:
             valid_sources = self._get_valid_sources(sources, num_elements)
             if not valid_sources:
-                return sources
+                return sources.data or {}
 
             if not pro_mode:
                 # Check if there's a Wikipedia article among valid sources
-                wiki_sources = [(i, source) for i, source in valid_sources 
+                wiki_sources = [(i, source) for i, source in valid_sources
                               if 'wikipedia.org' in source['link']]
                 if not wiki_sources:
                     return sources.data
@@ -61,7 +64,7 @@ class SourceProcessor:
             return self._update_sources_with_content(sources.data, valid_sources, html_contents, query)
         except Exception as e:
             print(f"Error in process_sources: {e}")
-            return sources
+            return sources.data or {}
 
     def _get_valid_sources(self, sources: List[dict], num_elements: int) -> List[Tuple[int, dict]]:
         return [(i, source) for i, source in enumerate(sources.data['organic'][:num_elements]) if source]
