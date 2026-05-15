@@ -9,4 +9,5 @@ wikipedia-api>=0.8.1
 pillow>=10.4.0
 smolagents>=1.9.2
 gradio==5.20.1
+wolframalpha>=5.0.0
 
