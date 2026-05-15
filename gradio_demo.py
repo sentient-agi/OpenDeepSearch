@@ -60,8 +60,11 @@ model = LiteLLMModel(
     temperature=0.2,
 )
 
-# Initialize the agent with the search tool
-agent = CodeAgent(tools=[search_tool], model=model)
+# Initialize the agent with the search tool.
+# `name` is set explicitly because smolagents' GradioUI builds its title
+# from `self.name.replace('_', ' ').capitalize()` and crashes with
+# `AttributeError: 'NoneType' object has no attribute 'replace'` when the
+# agent is constructed without one (see issue #20).
+agent = CodeAgent(tools=[search_tool], model=model, name="opendeepsearch")
 
-# Add a name when initializing GradioUI
 GradioUI(agent).launch(server_name="127.0.0.1", server_port=args.server_port, share=False)
