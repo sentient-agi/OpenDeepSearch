@@ -45,10 +45,17 @@ class BasicWebScraper:
                 success=result.success,
                 content=result.extracted_content
             )
-            
-            if result.success:
-                extraction_result.raw_markdown_length = len(result.markdown_v2.raw_markdown)
-                extraction_result.citations_markdown_length = len(result.markdown_v2.markdown_with_citations)
+
+            # ``result.markdown`` is a ``MarkdownGenerationResult`` on
+            # crawl4ai >= 0.5; older builds exposed the same payload as
+            # ``markdown_v2``. Prefer the new attribute and fall back so
+            # this scraper keeps working on either version.
+            markdown_obj = getattr(result, 'markdown', None) or getattr(result, 'markdown_v2', None)
+            if result.success and markdown_obj is not None:
+                raw_markdown = getattr(markdown_obj, 'raw_markdown', '') or ''
+                citations_markdown = getattr(markdown_obj, 'markdown_with_citations', '') or ''
+                extraction_result.raw_markdown_length = len(raw_markdown)
+                extraction_result.citations_markdown_length = len(citations_markdown)
 
             return extraction_result
 
